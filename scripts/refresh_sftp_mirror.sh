@@ -6,12 +6,34 @@ DST="/data_nuevo/sftp"
 BUILD="/data_nuevo/sftp_build"
 PREV="/data_nuevo/sftp_prev"
 MOUNTPOINT="/sftp-jail/lmoreno/repositorio"
+SERVICE="sftp-lmoreno-ro.service"
 STAMP="$(date +%Y%m%d_%H%M%S)"
 LOG="/tmp/refresh_sftp_mirror_${STAMP}.log"
+
+cleanup() {
+  local rc=$?
+  echo "=== CLEANUP (exit=$rc) ==="
+  if ! findmnt "$MOUNTPOINT" >/dev/null 2>&1; then
+    echo "[cleanup] Remontando $MOUNTPOINT"
+    sudo mount "$MOUNTPOINT" || true
+    sudo systemctl start "$SERVICE" || true
+  fi
+  echo "=== FIN SCRIPT (exit=$rc) $(date) ==="
+  exit $rc
+}
+trap cleanup EXIT
 
 exec > >(tee -a "$LOG") 2>&1
 
 echo "=== INICIO $(date) ==="
+
+if [ ! -d "$SRC" ]; then
+  echo "FATAL: origen no existe: $SRC"
+  exit 1
+fi
+
+echo "[0] Deteniendo servicio SFTP readonly"
+sudo systemctl stop "$SERVICE" || true
 
 echo "[1] Preparando staging limpio"
 sudo mkdir -p "$BUILD"
@@ -35,8 +57,8 @@ sudo mv "$BUILD" "$DST"
 sudo mkdir -p "$BUILD"
 
 echo "[5] Restaurando mount y readonly"
-sudo mount "$MOUNTPOINT"
-sudo systemctl start sftp-lmoreno-ro.service
+sudo mount "$MOUNTPOINT" || { echo "ERROR: fallo mount $MOUNTPOINT"; exit 1; }
+sudo systemctl restart "$SERVICE" || { echo "ERROR: fallo restart $SERVICE"; exit 1; }
 findmnt "$MOUNTPOINT" >/dev/null || { echo "ERROR: no quedo montado $MOUNTPOINT"; exit 1; }
 
 echo "[6] Verificacion final"
@@ -48,5 +70,6 @@ if sudo touch "$MOUNTPOINT"/__test_write__ 2>/dev/null; then
   exit 1
 fi
 
+trap - EXIT
 echo "=== FIN OK $(date) ==="
 echo "LOG: $LOG"

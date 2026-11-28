@@ -12,3 +12,7 @@ output/
 
 # Misc local files
 repomix-output.xml
+
+# Herramientas locales (grafo generado y notas de trabajo)
+graphify-out/
+.task_scratch
