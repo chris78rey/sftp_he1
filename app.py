@@ -62,6 +62,23 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = Settings.FLASK_SECRET_KEY
 
 
+_URL_PREFIX_RE = re.compile(r"^(/[A-Za-z0-9_-]+)+$")
+
+
+@app.context_processor
+def _inject_url_prefix():
+    """Prefijo público de la app detrás de nginx (X-Forwarded-Prefix, ej. /sftp).
+
+    nginx publica la app en /sftp/ y "/" pertenece a la app de Digitalización,
+    así que los enlaces de las plantillas deben llevar el prefijo. Las
+    redirecciones de Flask NO lo llevan: nginx ya reescribe Location "/x" a
+    "/sftp/x" (proxy_redirect) y agregarlo daría "/sftp/sftp/x".
+    Acceso directo al puerto 5085: sin cabecera, prefijo vacío.
+    """
+    prefix = (request.headers.get("X-Forwarded-Prefix") or "").strip().rstrip("/")
+    return {"url_prefix": prefix if _URL_PREFIX_RE.fullmatch(prefix) else ""}
+
+
 def login_required(view):
     @functools.wraps(view)
     def wrapped(*args, **kwargs):

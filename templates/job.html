@@ -65,15 +65,15 @@
     <p><b>CSV faltantes:</b> <code id="missingCsvPath">{{ job.report.missing_csv_path }}</code></p>
 
     <div class="actions" style="flex-wrap:wrap;">
-      <a class="btn" href="/jobs/{{ job.job_id_value }}/download">Descargar ZIP</a>
-      <a class="btn secondary" href="/jobs/{{ job.job_id_value }}/download-audit">Descargar CSV auditoría</a>
-      <a class="btn secondary" href="/jobs/{{ job.job_id_value }}/download-missing">Descargar CSV faltantes</a>
+      <a class="btn" href="{{ url_prefix }}/jobs/{{ job.job_id_value }}/download">Descargar ZIP</a>
+      <a class="btn secondary" href="{{ url_prefix }}/jobs/{{ job.job_id_value }}/download-audit">Descargar CSV auditoría</a>
+      <a class="btn secondary" href="{{ url_prefix }}/jobs/{{ job.job_id_value }}/download-missing">Descargar CSV faltantes</a>
 
       <a class="btn secondary" href="#" onclick="navigator.clipboard.writeText(document.getElementById('zipPath').innerText);return false;">Copiar ruta ZIP</a>
       <a class="btn secondary" href="#" onclick="navigator.clipboard.writeText(document.getElementById('auditCsvPath').innerText);return false;">Copiar ruta CSV auditoría</a>
       <a class="btn secondary" href="#" onclick="navigator.clipboard.writeText(document.getElementById('missingCsvPath').innerText);return false;">Copiar ruta CSV faltantes</a>
 
-      <a class="btn secondary" href="/">Volver</a>
+      <a class="btn secondary" href="{{ url_prefix }}/">Volver</a>
     </div>
   {% endif %}
 

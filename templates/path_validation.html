@@ -12,7 +12,7 @@
     muestra solo las filas que no coinciden con el repositorio. La ruta esperada se arma con
     <code>DIG_ANIO</code>, <code>DIG_EXPEDIENTE</code> y <code>DIG_TRAMITE</code> tal como sale en Oracle.
   </p>
-  <form method="post" action="/path-validation">
+  <form method="post" action="{{ url_prefix }}/path-validation">
     <input type="hidden" name="action" value="dry_run">
     <div class="grid">
       <div>
@@ -45,7 +45,7 @@
   <p class="muted">La página se refresca automáticamente mientras termina la revisión.</p>
   <div class="progress"><div style="width: {{ progress_pct }}%;">{{ progress_pct }}%</div></div>
   <div class="actions">
-    <a class="btn secondary" href="/jobs/{{ active_job.job_id_value }}/download-validation-csv">Descargar CSV parcial</a>
+    <a class="btn secondary" href="{{ url_prefix }}/jobs/{{ active_job.job_id_value }}/download-validation-csv">Descargar CSV parcial</a>
   </div>
 </div>
 {% endif %}
@@ -87,16 +87,16 @@
     Solo se listan registros que no coinciden. Los movibles son los que tienen una ruta origen encontrada y una ruta destino esperada.
   </p>
   <div class="actions" style="margin-top:14px;">
-    <form method="post" action="/path-validation" style="display:inline;">
+    <form method="post" action="{{ url_prefix }}/path-validation" style="display:inline;">
       <input type="hidden" name="aniomes" value="{{ preview.aniomes }}">
       <input type="hidden" name="action" value="dry_run">
       <button type="submit">Simular rsync</button>
     </form>
     {% if active_job %}
-    <a class="btn secondary" href="/jobs/{{ active_job.job_id_value }}/download-validation-csv">Descargar CSV parcial</a>
+    <a class="btn secondary" href="{{ url_prefix }}/jobs/{{ active_job.job_id_value }}/download-validation-csv">Descargar CSV parcial</a>
     {% endif %}
     {% if can_execute %}
-    <form method="post" action="/path-validation" style="display:inline;">
+    <form method="post" action="{{ url_prefix }}/path-validation" style="display:inline;">
       <input type="hidden" name="aniomes" value="{{ preview.aniomes }}">
       <input type="hidden" name="action" value="execute">
       <button type="submit" class="secondary">Ejecutar sincronización</button>

@@ -15,7 +15,7 @@
     El filtro adicional de área dep es <code>{{ area_dep_filter }}</code>.
     {% endif %}
   </p>
-  <form method="post" action="/sync-candidates">
+  <form method="post" action="{{ url_prefix }}/sync-candidates">
     <input type="hidden" name="action" value="preview">
     <div class="grid">
       <div>
@@ -66,13 +66,13 @@
     </div>
   </div>
   <div class="actions" style="margin-top:14px;">
-    <form method="post" action="/sync-candidates" style="display:inline;">
+    <form method="post" action="{{ url_prefix }}/sync-candidates" style="display:inline;">
       <input type="hidden" name="aniomes" value="{{ preview.aniomes }}">
       <input type="hidden" name="action" value="dry_run">
       <button type="submit">Simular rsync</button>
     </form>
     {% if can_execute %}
-    <form method="post" action="/sync-candidates" style="display:inline;">
+    <form method="post" action="{{ url_prefix }}/sync-candidates" style="display:inline;">
       <input type="hidden" name="aniomes" value="{{ preview.aniomes }}">
       <input type="hidden" name="action" value="execute">
       <button type="submit" class="secondary">Ejecutar sincronización</button>

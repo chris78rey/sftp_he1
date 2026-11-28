@@ -48,16 +48,16 @@
 <div class="nav"><div class="inner topbar">
   <div style="display:flex; gap:12px; align-items:center;">
     <span class="brand">SFTP HE1</span>
-    <a href="/">INICIO</a>
-    <a href="/objeciones/seleccionadas">OBJECIONES</a>
-    <a href="/objeciones/pendientes">OBJ. PENDIENTES</a>
+    <a href="{{ url_prefix }}/">INICIO</a>
+    <a href="{{ url_prefix }}/objeciones/seleccionadas">OBJECIONES</a>
+    <a href="{{ url_prefix }}/objeciones/pendientes">OBJ. PENDIENTES</a>
     {# Ocultos del menú por desuso; las rutas /sync-candidates y /urgencias-casos siguen activas. #}
-    <a href="/path-validation">VALIDACION RUTAS</a>
-    <a href="/diagnostics">DIAGNÓSTICO</a>
-    <a href="/admin">ADMIN</a>
+    <a href="{{ url_prefix }}/path-validation">VALIDACION RUTAS</a>
+    <a href="{{ url_prefix }}/diagnostics">DIAGNÓSTICO</a>
+    <a href="{{ url_prefix }}/admin">ADMIN</a>
   </div>
   <div style="display:flex; gap:10px; align-items:center;">
-    {% if session.get("username") %}<span class="pill">{{ session.get("username") }}</span><a href="/logout">SALIR</a>{% endif %}
+    {% if session.get("username") %}<span class="pill">{{ session.get("username") }}</span><a href="{{ url_prefix }}/logout">SALIR</a>{% endif %}
   </div>
 </div></div>
 {% endif %}

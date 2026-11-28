@@ -12,10 +12,10 @@
   <p><b>ZIPs encontrados:</b> {{ zip_count }}</p>
   <p><b>Espacio ocupado por PDFs:</b> {{ total_bytes | human_bytes }}</p>
   <p><b>Espacio total en output:</b> {{ total_output_bytes | human_bytes }}</p>
-  <form method="post" action="/admin/cleanup-pdfs" onsubmit="return confirm('¿Eliminar todos los PDFs generados en output?');">
+  <form method="post" action="{{ url_prefix }}/admin/cleanup-pdfs" onsubmit="return confirm('¿Eliminar todos los PDFs generados en output?');">
     <button type="submit">Limpiar PDFs</button>
   </form>
-  <form method="post" action="/admin/cleanup-output" onsubmit="return confirm('¿Eliminar TODO el contenido de output?');" style="margin-top:12px;">
+  <form method="post" action="{{ url_prefix }}/admin/cleanup-output" onsubmit="return confirm('¿Eliminar TODO el contenido de output?');" style="margin-top:12px;">
     <button type="submit" style="background:#b91c1c;">Limpiar todo output</button>
   </form>
 </div>
@@ -44,7 +44,7 @@
         <td>{{ item.total_bytes | human_bytes }}</td>
         <td>
           {% if item.zip_exists %}
-            <a class="btn secondary" href="/admin/download-output/{{ item.zip_rel }}">Descargar ZIP</a><br>
+            <a class="btn secondary" href="{{ url_prefix }}/admin/download-output/{{ item.zip_rel }}">Descargar ZIP</a><br>
             <span class="muted">{{ item.zip_rel }}</span>
           {% else %}
             <span class="muted">No existe</span>

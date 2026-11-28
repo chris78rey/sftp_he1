@@ -3,11 +3,11 @@
 <h1>Descargas selectivas de objeciones</h1>
 <div class="card">
   <p class="muted">Ingrese el label para consultar únicamente sus PDFs seleccionados.</p>
-  <form method="get" action="/objeciones/seleccionadas" style="display:flex;gap:10px;align-items:end;max-width:600px;">
+  <form method="get" action="{{ url_prefix }}/objeciones/seleccionadas" style="display:flex;gap:10px;align-items:end;max-width:600px;">
     <div style="flex:1;"><label>Label de objeción</label><input name="label" value="{{ label }}" placeholder="Ejemplo: 1234567" required></div>
     <button type="submit">Buscar</button>
   </form>
-  {% if label %}<p><a class="btn secondary" href="/objeciones/seleccionadas/exportar?label={{ label }}">Exportar selección a Excel</a></p>{% endif %}
+  {% if label %}<p><a class="btn secondary" href="{{ url_prefix }}/objeciones/seleccionadas/exportar?label={{ label }}">Exportar selección a Excel</a></p>{% endif %}
   {% if label and selected_planillas %}
   <table>
     <thead><tr><th>Planilla</th><th>Grupo</th><th>PDFs seleccionados</th><th>Detalle</th><th>Acción</th></tr></thead>
@@ -18,7 +18,7 @@
           <td>{{ selected.grupo }}</td>
           <td>{{ selected.pdfs|length }}<br><small>{{ selected.pdfs_disponibles }} disponibles · {{ selected.pdfs|length - selected.pdfs_disponibles }} no disponibles localmente</small></td>
           <td><details><summary>Ver PDFs</summary>{% for pdf in selected.pdfs %}<div><code>{{ pdf.nombre }}</code> — {% if pdf.disponible %}Disponible{% else %}No está en el espejo local{% endif %}</div>{% endfor %}</details></td>
-          {% if loop.first %}<td rowspan="{{ selected_planillas|length }}"><a class="btn" href="/objeciones/descargas/label/{{ label }}">Descargar ZIP selectivo</a></td>{% endif %}
+          {% if loop.first %}<td rowspan="{{ selected_planillas|length }}"><a class="btn" href="{{ url_prefix }}/objeciones/descargas/label/{{ label }}">Descargar ZIP selectivo</a></td>{% endif %}
         </tr>
       {% endfor %}
     </tbody>
@@ -35,15 +35,15 @@
       y <b>{{ vacias }} sin selección que bajan con carpeta vacía</b>
       ({{ label_summary.pendientes_sin_seleccion }} pendientes{% if resueltas_vacias %} y {{ resueltas_vacias }} resueltas, estas últimas conviene revisarlas{% endif %};
       el motivo va en <code>_CARPETAS_VACIAS.txt</code> dentro del ZIP).
-      <a href="/objeciones/pendientes?label={{ label }}&filtro=sin_seleccion">Ver cuáles son</a>
+      <a href="{{ url_prefix }}/objeciones/pendientes?label={{ label }}&filtro=sin_seleccion">Ver cuáles son</a>
     {% else %}
       y ninguna sin selección: todas bajan con PDFs.
     {% endif %}
   </div>
   {% endif %}
   <div class="actions">
-    {% if page > 1 %}<a class="btn secondary" href="/objeciones/seleccionadas?label={{ label }}&page={{ page - 1 }}">Anterior</a>{% endif %}
-    {% if page < total_pages %}<a class="btn" href="/objeciones/seleccionadas?label={{ label }}&page={{ page + 1 }}">Siguiente</a>{% endif %}
+    {% if page > 1 %}<a class="btn secondary" href="{{ url_prefix }}/objeciones/seleccionadas?label={{ label }}&page={{ page - 1 }}">Anterior</a>{% endif %}
+    {% if page < total_pages %}<a class="btn" href="{{ url_prefix }}/objeciones/seleccionadas?label={{ label }}&page={{ page + 1 }}">Siguiente</a>{% endif %}
   </div>
   {% elif label %}
   <p>No hay selecciones guardadas para descargar.</p>

@@ -19,7 +19,7 @@
 <h1>Objeciones: planillas pendientes y sin selección</h1>
 <div class="card">
   <p class="muted">Detecta las planillas de un label que siguen pendientes y no tienen ningún PDF seleccionado. Esas planillas bajan con <b>carpeta vacía</b> en el ZIP selectivo.</p>
-  <form method="get" action="/objeciones/pendientes" style="display:flex;gap:10px;align-items:end;max-width:600px;">
+  <form method="get" action="{{ url_prefix }}/objeciones/pendientes" style="display:flex;gap:10px;align-items:end;max-width:600px;">
     <div style="flex:1;"><label>Label de objeción</label><input name="label" value="{{ label }}" placeholder="Ejemplo: 161363" maxlength="60"></div>
     <button type="submit">Ver detalle</button>
   </form>
@@ -40,7 +40,7 @@
         <td>{{ l.total }}</td>
         <td>{{ l.pendientes }}</td>
         <td>{% if l.pendientes_sin_seleccion %}<span class="num-alert">{{ l.pendientes_sin_seleccion }}</span>{% else %}0{% endif %}</td>
-        <td><a class="btn{% if not l.pendientes_sin_seleccion %} secondary{% endif %}" href="/objeciones/pendientes?label={{ l.label }}">Ver detalle</a></td>
+        <td><a class="btn{% if not l.pendientes_sin_seleccion %} secondary{% endif %}" href="{{ url_prefix }}/objeciones/pendientes?label={{ l.label }}">Ver detalle</a></td>
       </tr>
       {% endfor %}
     </tbody>
@@ -79,12 +79,12 @@
 <div class="card">
   <div class="filters" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
     <b>Mostrar:</b>
-    <a class="btn secondary {% if overview.filtro == 'sin_seleccion' %}on{% endif %}" href="/objeciones/pendientes?label={{ label }}&filtro=sin_seleccion">Sin selección</a>
-    <a class="btn secondary {% if overview.filtro == 'pendientes' %}on{% endif %}" href="/objeciones/pendientes?label={{ label }}&filtro=pendientes">Todas las pendientes</a>
-    <a class="btn secondary {% if overview.filtro == 'todas' %}on{% endif %}" href="/objeciones/pendientes?label={{ label }}&filtro=todas">Todas</a>
+    <a class="btn secondary {% if overview.filtro == 'sin_seleccion' %}on{% endif %}" href="{{ url_prefix }}/objeciones/pendientes?label={{ label }}&filtro=sin_seleccion">Sin selección</a>
+    <a class="btn secondary {% if overview.filtro == 'pendientes' %}on{% endif %}" href="{{ url_prefix }}/objeciones/pendientes?label={{ label }}&filtro=pendientes">Todas las pendientes</a>
+    <a class="btn secondary {% if overview.filtro == 'todas' %}on{% endif %}" href="{{ url_prefix }}/objeciones/pendientes?label={{ label }}&filtro=todas">Todas</a>
     <span style="flex:1;"></span>
-    <a class="btn" href="/objeciones/pendientes/exportar?label={{ label }}&filtro={{ overview.filtro }}">Exportar a Excel (CSV)</a>
-    <a class="btn secondary" href="/objeciones/descargas/label/{{ label }}">Descargar ZIP selectivo</a>
+    <a class="btn" href="{{ url_prefix }}/objeciones/pendientes/exportar?label={{ label }}&filtro={{ overview.filtro }}">Exportar a Excel (CSV)</a>
+    <a class="btn secondary" href="{{ url_prefix }}/objeciones/descargas/label/{{ label }}">Descargar ZIP selectivo</a>
   </div>
   <p class="muted">{{ overview.rows|length }} planillas en esta vista.</p>
   {% if overview.rows %}
