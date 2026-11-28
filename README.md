@@ -4,8 +4,16 @@ Aplicación Flask para buscar en Oracle las carpetas asociadas a un `DIG_ID_TRAM
 
 ## Acceso
 
-- Usuario: `Leticia`
-- Clave: `12345678`
+Se ingresa con el usuario y la clave de Oracle (por ejemplo `NOMBRE_APELLIDO`).
+Solo entran los usuarios que tengan alguno de los roles de `LOGIN_ROLES`
+(por defecto `SPD_SFTP,SPD_AUDITOR`). Para dar acceso a alguien:
+
+```sql
+GRANT SPD_SFTP TO NOMBRE_USUARIO;
+```
+
+Para quitarlo: `REVOKE SPD_SFTP FROM NOMBRE_USUARIO;`.
+La cuenta de servicio (`ORACLE_USER`) no puede ingresar por la web.
 
 ## Ejecución sin Docker
 
@@ -88,6 +96,7 @@ loginctl enable-linger red_gestion
 - `LOCAL_REPO_ROOT`: raíz local del repositorio para la pantalla de sincronización por `ANIOMES`.
 - `DOWNLOAD_OUTPUT_ROOT`: carpeta local donde se guardan los ZIP y manifests.
 - `APP_HOST` y `APP_PORT`: host y puerto del servidor Flask.
+- `LOGIN_ROLES`: roles de Oracle que permiten ingresar, separados por comas.
 
 ## Pantalla de sincronización
 

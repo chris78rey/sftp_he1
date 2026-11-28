@@ -11,8 +11,12 @@ load_dotenv(BASE_DIR / ".env")
 
 class Settings:
     FLASK_SECRET_KEY = os.environ.get("FLASK_SECRET_KEY", "dev-secret")
-    ADMIN_USER = os.environ.get("ADMIN_USER", "Leticia").strip()
-    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "7eticia1234").strip()
+    # Login con usuario/clave de Oracle: entra quien tenga alguno de estos roles.
+    LOGIN_ROLES = [
+        r.strip().upper()
+        for r in os.environ.get("LOGIN_ROLES", "SPD_SFTP,SPD_AUDITOR").split(",")
+        if r.strip()
+    ]
 
     ORACLE_USER = os.environ.get("ORACLE_USER", "").strip()
     ORACLE_PASSWORD = os.environ.get("ORACLE_PASSWORD", "").strip()

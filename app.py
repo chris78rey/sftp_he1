@@ -44,6 +44,8 @@ from oracle_client import (
     fetch_saved_objection_planillas,
     oracle_diagnostics,
     connect_with_failover,
+    authenticate_user,
+    OracleAuthError,
 )
 from objection_merge import merge_pdfs, plan_merges
 from objection_report import (
@@ -63,7 +65,9 @@ app.config["SECRET_KEY"] = Settings.FLASK_SECRET_KEY
 def login_required(view):
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
-        if not session.get("is_authenticated"):
+        # Las sesiones del login anterior (usuario fijo) no traen auth_source y
+        # quedan invalidadas: hay que volver a entrar con la cuenta de Oracle.
+        if not session.get("is_authenticated") or session.get("auth_source") != "oracle":
             return redirect(url_for("login"))
         return view(*args, **kwargs)
 
@@ -1085,12 +1089,23 @@ def healthz():
 def login():
     if request.method == "POST":
         username = (request.form.get("username") or "").strip()
-        password = (request.form.get("password") or "").strip()
-        if username == Settings.ADMIN_USER and password == Settings.ADMIN_PASSWORD:
+        password = request.form.get("password") or ""
+        try:
+            auth = authenticate_user(username, password, Settings.LOGIN_ROLES)
+        except OracleAuthError as exc:
+            app.logger.warning("Login rechazado (usuario=%s, motivo=%s)", username.upper(), exc.code)
+            flash(str(exc), "error")
+        except Exception:
+            app.logger.exception("Login: no se pudo validar contra Oracle (usuario=%s)", username.upper())
+            flash("No se pudo conectar con Oracle para validar el acceso. Intenta de nuevo.", "error")
+        else:
+            session.clear()
             session["is_authenticated"] = True
-            session["username"] = username
+            session["auth_source"] = "oracle"
+            session["username"] = auth["username"]
+            session["roles"] = auth["roles"]
+            app.logger.info("Login correcto (usuario=%s, roles=%s)", auth["username"], ",".join(auth["roles"]))
             return redirect(url_for("home"))
-        flash("Credenciales inválidas.", "error")
     return render_template("login.html", defaults=Settings)
 
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import re
 import time
 from pathlib import Path
 
@@ -112,6 +113,97 @@ def connect_with_failover():
             continue
 
     raise RuntimeError(f"No se pudo conectar a Oracle. Último error: {last_exc}")
+
+
+class OracleAuthError(Exception):
+    """Rechazo de credenciales por Oracle: no se debe reintentar en otro nodo."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+# Errores de Oracle que significan "credenciales rechazadas". Ante ellos NO se
+# prueba el siguiente nodo: cada intento fallido suma a FAILED_LOGIN_ATTEMPTS
+# y bloquearía la cuenta real del usuario más rápido.
+_AUTH_ERRORS = {
+    "01017": "Usuario o clave incorrectos.",
+    "01005": "Usuario o clave incorrectos.",
+    "28000": "La cuenta de Oracle está bloqueada. Contacta al administrador.",
+    "28001": "La clave de Oracle está vencida. Cámbiala antes de ingresar.",
+}
+
+_ORACLE_USERNAME_RE = re.compile(r"^[A-Z][A-Z0-9_$#]{0,127}$")
+
+
+def _oracle_error_code(exc: BaseException) -> str | None:
+    match = re.search(r"ORA-(\d{5})", str(exc))
+    return match.group(1) if match else None
+
+
+def authenticate_user(username: str, password: str, allowed_roles: list[str]) -> dict:
+    """Valida usuario/clave contra Oracle y exige uno de los roles permitidos.
+
+    Devuelve {"username": ..., "roles": [...]} si el acceso es válido.
+    Lanza OracleAuthError si Oracle rechaza las credenciales o falta el rol,
+    y RuntimeError si no se puede contactar ningún nodo.
+    La clave solo se usa para abrir la conexión; nunca se guarda ni se registra.
+    """
+    user = (username or "").strip().upper()
+    if not user or not password or not _ORACLE_USERNAME_RE.fullmatch(user):
+        raise OracleAuthError("01017", _AUTH_ERRORS["01017"])
+    if user == Settings.ORACLE_USER.upper():
+        # La cuenta de servicio no entra por la web: si alguien la bloquea
+        # probando claves, toda la aplicación deja de funcionar.
+        raise OracleAuthError("SERVICE", "Esta cuenta no puede ingresar a la aplicación.")
+
+    wanted = {r.strip().upper() for r in allowed_roles if r and r.strip()}
+    if not wanted:
+        raise RuntimeError("Falta LOGIN_ROLES en la configuración")
+
+    jar = Path(Settings.ORACLE_JDBC_JAR).expanduser().resolve()
+    if not jar.exists():
+        raise RuntimeError(f"No existe el jar Oracle: {jar}")
+    targets = [
+        _parse_target(item.strip())
+        for item in str(Settings.ORACLE_TARGETS or "").split(",")
+        if item.strip()
+    ]
+    if not targets:
+        raise RuntimeError("Falta ORACLE_TARGETS")
+
+    conn = None
+    last_exc: Exception | None = None
+    for host, port, sid in targets:
+        try:
+            conn = jaydebeapi.connect(
+                "oracle.jdbc.OracleDriver",
+                _jdbc_url(host, port, sid),
+                [user, password],
+                jars=[str(jar)],
+            )
+            break
+        except Exception as exc:
+            code = _oracle_error_code(exc)
+            if code in _AUTH_ERRORS:
+                raise OracleAuthError(code, _AUTH_ERRORS[code]) from None
+            last_exc = exc
+    if conn is None:
+        raise RuntimeError(f"No se pudo conectar a Oracle. Último error: {last_exc}")
+
+    try:
+        cur = conn.cursor()
+        # USER_ROLE_PRIVS lista los roles concedidos aunque no estén activos
+        # por defecto en la sesión (SPD_SFTP se concedió con DEFAULT_ROLE=NO).
+        cur.execute("SELECT GRANTED_ROLE FROM USER_ROLE_PRIVS")
+        granted = {str(row[0]).strip().upper() for row in cur.fetchall() if row and row[0]}
+    finally:
+        conn.close()
+
+    matched = sorted(granted & wanted)
+    if not matched:
+        raise OracleAuthError("ROLE", "Tu usuario no tiene acceso a esta aplicación.")
+    return {"username": user, "roles": matched}
 
 
 def _fetch_items(
