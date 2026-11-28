@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Descarga de documentos SFTP</h1>
+<h1>Descarga de documentos</h1>
 <div class="card">
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -28,7 +28,6 @@
         <div class="muted" style="margin-top:6px;">El valor se interpreta según la opción seleccionada: ID o trámite.</div>
       </div>
       <div><label>Oracle destino</label><input type="text" value="{{ defaults.ORACLE_TARGETS }}" readonly></div>
-      <div><label>SFTP destino</label><input type="text" value="{{ defaults.SFTP_HOST }}:{{ defaults.SFTP_PORT }} | {{ defaults.SFTP_REMOTE_BASE }}" readonly></div>
     </div>
     <div class="actions"><button type="submit">Previsualizar</button></div>
   </form>
@@ -82,7 +81,7 @@
               <div style="padding:8px 10px; border-radius:8px; border:1px solid #f59e0b; background:#fff7ed; color:#9a3412; font-size:12px; line-height:1.4;">
                 <b>Advertencia</b><br>
                 Oracle: {{ expected_count }}<br>
-                SFTP: {{ found_count }}<br>
+                Repositorio: {{ found_count }}<br>
                 Faltan: {{ missing_count }}
               </div>
             {% else %}

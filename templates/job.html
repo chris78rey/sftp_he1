@@ -26,18 +26,18 @@
       <div style="margin:16px 0; padding:14px 16px; border-radius:10px; border:1px solid #f59e0b; background:#fff7ed; color:#9a3412;">
         <div style="font-weight:bold; margin-bottom:6px;">Advertencia de cuadre</div>
         <div>
-          Oracle esperaba <b>{{ expected_count }}</b> carpetas, pero en SFTP solo se encontraron
+          Oracle esperaba <b>{{ expected_count }}</b> carpetas, pero en el repositorio solo se encontraron
           <b>{{ found_count }}</b>. Existen <b>{{ missing_count }}</b> carpeta(s) faltante(s).
         </div>
         <div style="margin-top:6px;">
-          Se recomienda descargar el <b>CSV de faltantes</b> para identificar exactamente cuáles no estuvieron en el repositorio SFTP.
+          Se recomienda descargar el <b>CSV de faltantes</b> para identificar exactamente cuáles no estuvieron en el repositorio.
         </div>
       </div>
     {% else %}
       <div style="margin:16px 0; padding:14px 16px; border-radius:10px; border:1px solid #86efac; background:#f0fdf4; color:#166534;">
         <div style="font-weight:bold; margin-bottom:6px;">Cuadre correcto</div>
         <div>
-          Oracle esperaba <b>{{ expected_count }}</b> carpetas y en SFTP se encontraron las mismas
+          Oracle esperaba <b>{{ expected_count }}</b> carpetas y en el repositorio se encontraron las mismas
           <b>{{ found_count }}</b>.
         </div>
       </div>

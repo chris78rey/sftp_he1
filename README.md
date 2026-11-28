@@ -1,6 +1,6 @@
 # SFTP HE1
 
-Aplicación Flask para buscar en Oracle las carpetas asociadas a un `DIG_ID_TRAMITE`, descargarlas desde SFTP y empaquetarlas en ZIP.
+Aplicación Flask para buscar en Oracle las carpetas asociadas a un `DIG_ID_TRAMITE`, copiarlas desde el repositorio local y empaquetarlas en ZIP.
 
 ## Acceso
 
@@ -92,7 +92,6 @@ loginctl enable-linger red_gestion
 
 - `ORACLE_JDBC_JAR`: ruta al `ojdbc8.jar`.
 - `ORACLE_TARGETS`: lista `host:puerto:sid` separada por comas.
-- `SFTP_REMOTE_BASE`: base remota del árbol SFTP.
 - `LOCAL_REPO_ROOT`: raíz local del repositorio para la pantalla de sincronización por `ANIOMES`.
 - `DOWNLOAD_OUTPUT_ROOT`: carpeta local donde se guardan los ZIP y manifests.
 - `APP_HOST` y `APP_PORT`: host y puerto del servidor Flask.

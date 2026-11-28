@@ -30,9 +30,6 @@ PY
 [ -n "${ORACLE_USER:-}" ] || fail "Falta ORACLE_USER"
 [ -n "${ORACLE_PASSWORD:-}" ] || fail "Falta ORACLE_PASSWORD"
 [ -n "${ORACLE_TARGETS:-}" ] || fail "Falta ORACLE_TARGETS"
-[ -n "${SFTP_HOST:-}" ] || fail "Falta SFTP_HOST"
-[ -n "${SFTP_USER:-}" ] || fail "Falta SFTP_USER"
-[ -n "${SFTP_PASSWORD:-}" ] || fail "Falta SFTP_PASSWORD"
 
 echo "OK: prerequisitos locales presentes"
 echo "OK: driver JDBC: $JAR_PATH"

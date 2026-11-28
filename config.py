@@ -25,11 +25,6 @@ class Settings:
     ORACLE_OWNER = os.environ.get("ORACLE_OWNER", "DIGITALIZACION").strip().upper()
     ORACLE_TABLE = os.environ.get("ORACLE_TABLE", "DIGITALIZACION").strip().upper()
 
-    SFTP_HOST = os.environ.get("SFTP_HOST", "").strip()
-    SFTP_PORT = int(os.environ.get("SFTP_PORT", "2223"))
-    SFTP_USER = os.environ.get("SFTP_USER", "").strip()
-    SFTP_PASSWORD = os.environ.get("SFTP_PASSWORD", "").strip()
-    SFTP_REMOTE_BASE = os.environ.get("SFTP_REMOTE_BASE", "/repositorio").strip()
     LOCAL_REPO_ROOT = Path(
         os.environ.get("LOCAL_REPO_ROOT", "/data_nuevo/repo_grande/data/datos")
     ).expanduser().resolve()

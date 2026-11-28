@@ -56,7 +56,6 @@ from objection_report import (
     fetch_labels_overview,
     overview_csv,
 )
-from sftp_download import sftp_diagnostics
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = Settings.FLASK_SECRET_KEY
@@ -1330,7 +1329,6 @@ def admin_download_output(relative_path: str):
 def diagnostics():
     return {
         "oracle": oracle_diagnostics(),
-        "sftp": sftp_diagnostics(),
     }
 
 
@@ -1413,9 +1411,7 @@ def preview():
 @login_required
 def start():
     search_mode, raw = _extract_search(request.form)
-    source_mode = (request.form.get("source_mode") or "local").strip().lower()
-    if source_mode not in {"local", "sftp"}:
-        source_mode = "local"
+    source_mode = "local"  # única fuente: el SFTP espejo se dio de baja
 
     if not _validate_search_value(search_mode, raw):
         flash(_search_value_error(search_mode), "error")

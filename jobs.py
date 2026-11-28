@@ -36,7 +36,7 @@ def create_job(
     search_value: str,
     preview_data: dict,
     *,
-    source_mode: str = "sftp",
+    source_mode: str = "local",
 ) -> str:
     job_id = uuid.uuid4().hex[:12]
     with JOB_LOCK:
@@ -84,7 +84,7 @@ def run_job_async(job_id: str):
         try:
             job = get_job(job_id) or {}
             search_mode = str(job.get("search_mode") or "dig_id_tramite")
-            source_mode = str(job.get("source_mode") or "sftp")
+            source_mode = str(job.get("source_mode") or "local")
             if search_mode == "dig_tramite":
                 update_job(job_id, status="running", started_at=_now_ecuador_iso(), last_message="Iniciando descarga")
                 _run_download_job(job_id, source_mode=source_mode)
@@ -100,7 +100,7 @@ def run_job_async(job_id: str):
     threading.Thread(target=_worker, daemon=True).start()
 
 
-def _run_download_job(job_id: str, *, source_mode: str = "sftp"):
+def _run_download_job(job_id: str, *, source_mode: str = "local"):
     def _progress(payload: dict):
         update_job(job_id, progress=payload)
 
